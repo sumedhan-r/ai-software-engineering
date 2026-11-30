@@ -89,14 +89,13 @@ def instrument(
         # Determine span name
         name = span_name or f"{func.__module__}.{func.__qualname__}"
 
-        # Get tracer
-        tracer = existing_tracer or get_tracer()
-
         # Check if function is async
         if inspect.iscoroutinefunction(func):
 
             @functools.wraps(func)
             async def async_wrapper(*args, **kwargs):
+                # Resolve the tracer per call: it is only set during app startup, after import
+                tracer = existing_tracer or get_tracer()
                 with tracer.start_as_current_span(name, record_exception=record_exception) as span:
                     _set_span_attributes(span, func, attributes)
                     try:
@@ -114,6 +113,8 @@ def instrument(
 
             @functools.wraps(func)
             def sync_wrapper(*args, **kwargs):
+                # Resolve the tracer per call: it is only set during app startup, after import
+                tracer = existing_tracer or get_tracer()
                 with tracer.start_as_current_span(name, record_exception=record_exception) as span:
                     _set_span_attributes(span, func, attributes)
                     try:
