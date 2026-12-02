@@ -71,7 +71,7 @@ src/app/
 | --- | --- |
 | `router.py` | HTTP endpoints. Thin: parse the request, call the service, shape the response |
 | `service.py` | Business logic, instrumented with `@instrument`. Depends on the repository *contract*, never a concrete client |
-| `repository.py` | Data access: the contract (`GreetingRepository`, a `Protocol`), its implementations, and the provider that picks one (`get_greeting_repository`, used with `Depends`) |
+| `repository.py` | Data access: the contract (`GreetingRepository`, an abstract base class), its implementations, and the provider that picks one (`get_greeting_repository`, used with `Depends`) |
 | `schemas.py` | Request/response models |
 | `models.py` | ORM tables, added when the feature needs a database |
 

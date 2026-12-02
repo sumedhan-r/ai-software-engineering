@@ -6,16 +6,21 @@ write PostgresGreetingRepository here (using the shared engine/session from core
 return it from the provider, e.g. based on settings.
 """
 
-from typing import Protocol
+from abc import ABC, abstractmethod
 
 
-class GreetingRepository(Protocol):
-    """Contract for reading greeting templates. A template contains '{name}'."""
+class GreetingRepository(ABC):
+    """Contract for reading greeting templates. A template contains '{name}'.
 
-    async def get_template(self, language: str) -> str | None: ...
+    Implementations inherit from this class; one that misses a method fails when it is created.
+    """
+
+    @abstractmethod
+    async def get_template(self, language: str) -> str | None:
+        """Return the template for a language, or None if there is none."""
 
 
-class InMemoryGreetingRepository:
+class InMemoryGreetingRepository(GreetingRepository):
     """Templates kept in memory. Used until the feature needs a database, and in tests."""
 
     def __init__(self, templates: dict[str, str] | None = None) -> None:
