@@ -60,7 +60,7 @@ src/app/
       exporters/
         base.py           # TelemetryExporter contract
         azure_monitor.py, otlp.py, console.py
-  greetings/              # example feature: router.py, service.py, schemas.py
+  greetings/              # example feature: router.py, service.py, repository.py, schemas.py
   demo/                   # telemetry showcase endpoints (router.py)
   health/                 # liveness endpoints (router.py)
 ```
@@ -70,20 +70,31 @@ src/app/
 | File | Holds |
 | --- | --- |
 | `router.py` | HTTP endpoints. Thin: parse the request, call the service, shape the response |
-| `service.py` | Business logic, instrumented with `@instrument` |
+| `service.py` | Business logic, instrumented with `@instrument`. Depends on the repository *contract*, never a concrete client |
+| `repository.py` | Data access: the contract (`GreetingRepository`, a `Protocol`), its implementations, and the provider that picks one (`get_greeting_repository`, used with `Depends`) |
 | `schemas.py` | Request/response models |
-| `repository.py`, `models.py` | Data access and ORM tables, added when the feature needs a database |
+| `models.py` | ORM tables, added when the feature needs a database |
 
 A feature only has the files it needs (`health/` is just a router). Rules:
 - A feature may call another feature's `service.py`, never its router or repository.
 - Shared infrastructure goes in `core/`, not in a feature.
 - To add a feature: create the folder, add its router to `main.py`, add tests under `tests/unit/<feature>/`.
 
+**Connectors (DBs, storage accounts, queues).** Swappable connectors come from contracts plus one place that wires them up, not from the folder layout:
+
+| What | Where |
+| --- | --- |
+| Shared clients: DB engine/session, storage or queue SDK clients | `core/` (e.g. `core/db/`, `core/storage/`), created once |
+| What a feature needs from them | a contract in the feature (`greetings/repository.py: GreetingRepository`) |
+| Implementations | next to the contract (`InMemoryGreetingRepository`; later `PostgresGreetingRepository` using `core/db/`) |
+| Which implementation runs | the feature's provider function, chosen from settings; tests pass their own |
+
 **Machinery vs usage.** `core/telemetry/` holds the machinery: providers, exporters, sampling, log setup. Feature code only *uses* it, next to the code it measures:
 
 ```python
 # app/greetings/service.py
 from app.core.telemetry import add_span_attributes, get_logger, instrument
+
 
 @instrument(span_name="greetings.build")
 async def build_greeting(name: str) -> str: ...

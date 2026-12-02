@@ -12,12 +12,12 @@ service_a/
     core/
       settings.yaml       # this service's telemetry settings (service_name: service-a)
       lifespan.py         # load_config + setup_telemetry / shutdown_telemetry
-    greetings/            # example feature: router.py, service.py, schemas.py
+    greetings/            # example feature: router.py, service.py, repository.py, schemas.py
     health/               # liveness endpoints (router.py)
   tests/unit/<feature>/, tests/integration/
 ```
 
-Organized by feature, same as [single-service](../../single-service/README.md#architecture): one folder per feature with its router, service and schemas (plus repository and models once it has a database).
+Organized by feature, same as [single-service](../../single-service/README.md#architecture): one folder per feature with its router, service, repository and schemas (plus ORM models once it has a database).
 
 ## Run locally
 

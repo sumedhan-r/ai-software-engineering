@@ -23,3 +23,11 @@ def test_greeting(client: TestClient) -> None:
     assert response.status_code == 200
     assert response.json() == {"message": "Hello, Ada!"}
     assert "x-correlation-id" in response.headers
+
+
+def test_greeting_in_other_language(client: TestClient) -> None:
+    assert client.get("/greetings/Ada?language=es").json() == {"message": "¡Hola, Ada!"}
+
+
+def test_greeting_unknown_language_is_404(client: TestClient) -> None:
+    assert client.get("/greetings/Ada?language=xx").status_code == 404
