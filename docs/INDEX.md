@@ -23,6 +23,12 @@
 | [infra.md](guides/infra.md) |  |
 | [contributing.md](guides/contributing.md) | Writing a PR description for this repo. |
 
+## Reference code
+
+| Doc | Read when |
+| --- | --- |
+| [reference/README.md](../reference/README.md) | Starting a new backend, or adding telemetry to one. Says whether to copy the single-service or multi-service reference. |
+
 ## Decisions
 
 One file per decision, numbered in order (`0001-short-title.md`). Each records why one option was chosen over others, so neither you nor an agent re-argues it later. Copy [decision-template.md](decisions/decision-template.md) to start one.

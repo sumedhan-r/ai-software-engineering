@@ -1,88 +1,20 @@
-# Telemetry
+# References
 
-Sample FastAPI project demonstrating OpenTelemetry implementation with cloud-agnostic exporter support.
+Each folder is a complete, working backend. Copy the one that matches what you are building; don't mix them.
 
-## Features
+Inside every deployable, code is organized **by feature**: one folder per feature (`greetings/`: router, service, schemas), with shared infrastructure in `core/`. See [single-service/README.md](single-service/README.md#architecture).
 
-- Cloud-agnostic design (Azure, AWS, GCP, self-hosted)
-- Multiple simultaneous exporters
-- `@instrument` decorator for automatic tracing
-- Structured logging with OpenTelemetry context
-- Flexible sampling strategies
-- Clean architecture patterns
+| Reference | Use when building... | Shape |
+| --- | --- | --- |
+| [single-service/](single-service/) | One application, deployed as one or more images built from the same code | One `src/app/`; telemetry in `src/app/core/telemetry/` |
+| [multi-service/](multi-service/) | Several independently deployed services, each with its own codebase | One `src/app/` per service; telemetry in `shared/` as an installable package |
 
-## Quick Start
+Both use the same telemetry design: same modules, same public API (`setup_telemetry`, `shutdown_telemetry`, `instrument`, `get_logger`, ...). The only difference is where it lives. [multi-service/shared/README.md](multi-service/shared/README.md) lists the few changes sharing requires.
+
+The copies are kept separate on purpose, so each reference can be copied on its own. When changing telemetry in one, make the same change in the other:
 
 ```bash
-# Setup (run from reference/)
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-
-# Configure src/app/core/settings.yaml
-# Set AZURE_MONITOR_CONNECTION_STRING if needed
-
-# Run
-uvicorn app.main:app --reload
+diff -r single-service/src/app/core/telemetry multi-service/shared/telemetry
 ```
 
-Visit http://localhost:8000/docs for API documentation.
-
-## Architecture
-
-**Infrastructure folders** (not feature-based):
-- `core/` - Configuration models and YAML loader (`settings.yaml`), logging, middleware, lifecycle
-- `decorators/` - Cross-cutting concerns (`@instrument`)
-- `policies/` - Sampling strategies and business rules
-- `dispatchers/` - Multi-exporter telemetry publisher
-- `interfaces/` - Abstract base classes
-- `connectors/` - Azure Monitor, OTLP, Console exporters
-- `routes/` - API endpoints
-- `models/`, `services/`, `repositories/` - feature layers (empty until a feature is added)
-
-**Design patterns**: Factory, Observer, Strategy, Decorator, Adapter
-
-## Infrastructure Naming Reference
-
-**Current folders**:
-- `decorators/` - Add behavior to functions (`@instrument`, `@cache`, `@retry`)
-- `policies/` - Configurable rules (sampling, rate limiting, retention)
-- `dispatchers/` - Distribute to multiple destinations (multi-exporter, event publisher)
-- `interfaces/` - Abstract contracts (TelemetryExporter, SamplingStrategy)
-- `connectors/` - External system adapters (Azure, OTLP, Console)
-- `core/` - Foundation components (config, logging, middleware)
-
-**Additional patterns** (as needed):
-- `handlers/` - Process events (webhooks, messages, exceptions)
-- `interceptors/` - Modify before/after execution (request/response, auth)
-- `orchestrators/` - Coordinate workflows (sagas, multi-step processes)
-- `resolvers/` - Dynamic configuration (environment-based, feature flags)
-- `validators/` - Complex validation logic
-- `transformers/` - Data format conversion
-- `guards/` - Access protection (auth, rate limits, circuit breakers)
-
-## Configuration Examples
-
-Edit `src/app/core/settings.yaml`:
-
-```yaml
-# Console (local dev)
-- provider: "console"
-  enabled: true
-
-# Azure Monitor
-- provider: "azure_monitor"
-  enabled: true
-  azure_monitor:
-    connection_string: "${AZURE_MONITOR_CONNECTION_STRING}"
-
-# OTLP (AWS/GCP/Jaeger)
-- provider: "otlp"
-  enabled: true
-  otlp:
-    endpoint: "http://localhost:4317"
-
-# Sampling
-telemetry:
-  sampling_ratio: 0.1
-  exclude_endpoints: ["/health", "/metrics"]
-```
+Expect differences in import paths (`app.core.telemetry` vs `shared.telemetry`) and the changes listed in the shared README. Anything else is drift.
