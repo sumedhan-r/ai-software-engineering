@@ -15,10 +15,9 @@ docs/
   decisions/         # why X was chosen over Y, one file per decision
   specs/             # feature specs and technical specs
 ideas/               # product ideas to test and validate
-reference/           # one small, complete "golden path" backend feature (Python src/ layout)
-  src/app/           # core, models, routes, services, repositories, interfaces, connectors,
-                     # plus decorators, dispatchers, policies (OpenTelemetry setup, see reference/README.md)
-  tests/             # unit/ and integration/
+reference/           # complete "golden path" backends to copy; README.md says which to use
+  single-service/    # one src/app/, telemetry in src/app/core/telemetry/, docker/ for its images
+  multi-service/     # one src/app/ per service, telemetry in shared/ (installable package)
 .pre-commit-config.yaml  # ruff + mypy hooks
 infra/
   compose/           # local deployment with Docker Compose

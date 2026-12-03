@@ -1,0 +1,19 @@
+# Telemetry settings for service_a. Format: shared/telemetry/config.py
+# Env overrides: TELEMETRY_SERVICE_NAME, TELEMETRY_ENVIRONMENT, OTLP_ENDPOINT, AZURE_MONITOR_CONNECTION_STRING
+
+telemetry:
+  service_name: "service-a"
+  service_version: "1.0.0"
+  environment: "local"
+
+  exporters:
+    - provider: console
+      enabled: true
+      console:
+        pretty_print: true
+
+    - provider: otlp
+      enabled: false  # enable when an OTel collector is running
+      otlp:
+        endpoint: "http://localhost:4317"
+        insecure: true
