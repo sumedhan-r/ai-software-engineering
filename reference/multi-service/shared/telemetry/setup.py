@@ -19,7 +19,7 @@ from opentelemetry.semconv.resource import ResourceAttributes
 
 from shared.telemetry.config import ExporterConfig, TelemetryConfig
 from shared.telemetry.exporters.base import TelemetryExporter
-from shared.telemetry.logs import get_logger, set_service_name
+from shared.telemetry.logs import error_attributes, get_logger, set_service_identity
 from shared.telemetry.tracing import set_global_tracer
 
 logger = get_logger(__name__)
@@ -75,7 +75,7 @@ class TelemetryPublisher:
             self._exporters.append(exporter)
             logger.info(
                 "Exporter attached to publisher",
-                exporter_info=exporter.get_exporter_info(),
+                **{"telemetry.exporter.provider": exporter.get_exporter_info()["type"]},
             )
 
     def detach(self, exporter: TelemetryExporter) -> None:
@@ -88,7 +88,7 @@ class TelemetryPublisher:
             self._exporters.remove(exporter)
             logger.info(
                 "Exporter detached from publisher",
-                exporter_info=exporter.get_exporter_info(),
+                **{"telemetry.exporter.provider": exporter.get_exporter_info()["type"]},
             )
 
     async def initialize(self) -> None:
@@ -113,7 +113,7 @@ class TelemetryPublisher:
                 self._tracer_provider.add_span_processor(span_processor)
                 logger.info(
                     "Added span processor",
-                    exporter_info=exporter.get_exporter_info(),
+                    **{"telemetry.exporter.provider": exporter.get_exporter_info()["type"]},
                 )
 
             # Set global tracer provider
@@ -122,13 +122,12 @@ class TelemetryPublisher:
             self._initialized = True
             logger.info(
                 "Telemetry publisher initialized",
-                service_name=self.config.service_name,
-                service_version=self.config.service_version,
-                exporter_count=len(self._exporters),
+                **{"service.version": self.config.service_version},
+                **{"telemetry.exporter.count": len(self._exporters)},
             )
 
         except Exception as e:
-            logger.error("Failed to initialize telemetry publisher", error=str(e))
+            logger.error("Failed to initialize telemetry publisher", **error_attributes(e))
             raise
 
     async def shutdown(self) -> None:
@@ -148,7 +147,7 @@ class TelemetryPublisher:
             logger.info("Telemetry publisher shut down")
 
         except Exception as e:
-            logger.error("Error during telemetry publisher shutdown", error=str(e))
+            logger.error("Error during telemetry publisher shutdown", **error_attributes(e))
             raise
 
     def get_tracer(self, name: str) -> trace.Tracer:
@@ -256,8 +255,8 @@ def create_exporter(exporter_config: ExporterConfig) -> TelemetryExporter:
 
     logger.info(
         "Created telemetry exporter",
-        provider=provider,
-        config=provider_config.model_dump(),
+        # Never log provider_config: it holds connection strings and auth headers (OBS-11)
+        **{"telemetry.exporter.provider": provider},
     )
 
     return exporter
@@ -292,7 +291,7 @@ async def setup_telemetry(config: TelemetryConfig) -> TelemetryPublisher:
     """
     global _telemetry_publisher
 
-    set_service_name(config.service_name)
+    set_service_identity(config.service_name, config.environment)
 
     # Create publisher
     publisher = TelemetryPublisher(config)
@@ -304,10 +303,8 @@ async def setup_telemetry(config: TelemetryConfig) -> TelemetryPublisher:
 
     logger.info(
         "Initializing telemetry system",
-        service_name=config.service_name,
-        service_version=config.service_version,
-        environment=config.environment,
-        exporter_count=len(enabled_exporters),
+        **{"service.version": config.service_version},
+        **{"telemetry.exporter.count": len(enabled_exporters)},
     )
 
     # Create and connect each exporter
@@ -324,14 +321,14 @@ async def setup_telemetry(config: TelemetryConfig) -> TelemetryPublisher:
 
             logger.info(
                 "Exporter initialized and attached",
-                exporter_info=exporter.get_exporter_info(),
+                **{"telemetry.exporter.provider": exporter.get_exporter_info()["type"]},
             )
 
         except Exception as e:
             logger.error(
                 "Failed to initialize exporter",
-                provider=exporter_config.provider,
-                error=str(e),
+                **{"telemetry.exporter.provider": exporter_config.provider},
+                **error_attributes(e),
             )
             # Continue with other exporters instead of failing completely
             continue
@@ -343,17 +340,14 @@ async def setup_telemetry(config: TelemetryConfig) -> TelemetryPublisher:
     tracer = publisher.get_tracer(__name__)
     set_global_tracer(tracer)
 
-    logger.info(
-        "Global tracer set",
-        service_name=config.service_name,
-    )
+    logger.info("Global tracer set")
 
     # Store global reference
     _telemetry_publisher = publisher
 
     logger.info(
         "Telemetry system initialized successfully",
-        exporter_count=publisher.get_exporter_count(),
+        **{"telemetry.exporter.count": publisher.get_exporter_count()},
     )
 
     return publisher
@@ -378,13 +372,13 @@ async def shutdown_telemetry() -> None:
 
         # Disconnect all exporters
         for exporter_info in _telemetry_publisher.list_exporters():
-            logger.info("Exporter cleaned up", exporter_info=exporter_info)
+            logger.info("Exporter cleaned up", **{"telemetry.exporter.provider": exporter_info["type"]})
 
         _telemetry_publisher = None
         logger.info("Telemetry system cleaned up successfully")
 
     except Exception as e:
-        logger.error("Error during telemetry cleanup", error=str(e))
+        logger.error("Error during telemetry cleanup", **error_attributes(e))
         raise
 
 

@@ -27,7 +27,6 @@ Same structure as `reference/single-service/backend/src/app/core/telemetry/`. Th
 | Single-service | Shared |
 | --- | --- |
 | `settings.yaml` lives next to the loader | No settings file. Each service owns its `settings.yaml` and calls `load_config(path)` |
-| Service name in logs from `SERVICE_NAME` env | Taken from `TelemetryConfig.service_name` at setup |
 | All exporters imported up front | Exporters imported only when enabled, so Azure is an optional extra |
 | `main.py` wires FastAPI by hand | `instrument_fastapi(app)` in `middleware.py`, behind the `[fastapi]` extra |
 

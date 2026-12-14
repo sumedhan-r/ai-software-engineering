@@ -66,7 +66,7 @@ src/app/
       logs.py             # structlog config, trace context in every log line
       tracing.py          # @instrument, create_span, add_span_attributes, add_span_event
       sampling.py         # SamplingStrategy contract + implementations
-      middleware.py       # FastAPI request logging with correlation IDs
+      middleware.py       # FastAPI request logging: one wide event per request
       exporters/
         base.py           # TelemetryExporter contract
         azure_monitor.py, otlp.py, console.py

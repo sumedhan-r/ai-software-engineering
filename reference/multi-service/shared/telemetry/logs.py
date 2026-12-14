@@ -12,14 +12,16 @@ from typing import Any
 import structlog
 from opentelemetry import trace
 
-# Set by setup_telemetry() from TelemetryConfig.service_name
+# Set by setup_telemetry() from TelemetryConfig
 _service_name: str | None = None
+_service_environment: str | None = None
 
 
-def set_service_name(name: str) -> None:
-    """Set the service name added to every log line."""
-    global _service_name
+def set_service_identity(name: str, environment: str) -> None:
+    """Set the service name and environment added to every log line."""
+    global _service_name, _service_environment
     _service_name = name
+    _service_environment = environment
 
 
 def add_opentelemetry_context(
@@ -40,12 +42,34 @@ def add_opentelemetry_context(
     span = trace.get_current_span()
     if span and span.is_recording():
         span_context = span.get_span_context()
-        event_dict["trace_id"] = format(span_context.trace_id, "032x")
-        event_dict["span_id"] = format(span_context.span_id, "016x")
+        event_dict["trace.id"] = format(span_context.trace_id, "032x")
+        event_dict["span.id"] = format(span_context.span_id, "016x")
 
-    event_dict["service_name"] = _service_name or os.getenv("SERVICE_NAME", "unknown-service")
+    # Attribute names follow docs/principles/observability/instrumentation/attributes.md
+    event_dict["service.name"] = _service_name or os.getenv("TELEMETRY_SERVICE_NAME", "unknown-service")
+    event_dict["service.environment"] = _service_environment or os.getenv("TELEMETRY_ENVIRONMENT", "local")
 
     return event_dict
+
+
+def error_attributes(exc: BaseException) -> dict[str, Any]:
+    """Return the catalog error fields for a failed unit of work.
+
+    Names follow docs/principles/observability/instrumentation/attributes.md.
+    An application exception can set `error_code` (a stable slug) and
+    `expected` (True for anticipated failures such as invalid input).
+    """
+    fields: dict[str, Any] = {
+        "outcome": "failure",
+        "error": True,
+        "exception.type": type(exc).__name__,
+        "exception.message": str(exc),
+        "exception.expected": bool(getattr(exc, "expected", False)),
+    }
+    error_code = getattr(exc, "error_code", None)
+    if error_code is not None:
+        fields["exception.slug"] = str(error_code)
+    return fields
 
 
 def rename_event_to_message(
@@ -144,8 +168,8 @@ def bind_context(**kwargs: str | float | bool | None) -> None:
 
     Example:
         ```python
-        bind_context(user_id="123", request_id="abc")
-        logger.info("Processing request")  # Includes user_id and request_id
+        bind_context(**{"user.id": "123", "feature": "checkout"})
+        logger.info("Processing request")  # Includes user.id and feature
         ```
     """
     structlog.contextvars.bind_contextvars(**kwargs)
