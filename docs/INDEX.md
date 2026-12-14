@@ -21,13 +21,16 @@
 | [service-layer.md](guides/service-layer.md) |  |
 | [testing.md](guides/testing.md) |  |
 | [infra.md](guides/infra.md) |  |
+| [frontend.md](guides/frontend.md) | Writing or reviewing frontend (React + TypeScript) code. |
 | [contributing.md](guides/contributing.md) | Writing a PR description for this repo. |
 
 ## Reference code
 
 | Doc | Read when |
 | --- | --- |
-| [reference/README.md](../reference/README.md) | Starting a new backend, or adding telemetry to one. Says whether to copy the single-service or multi-service reference. |
+| [reference/README.md](../reference/README.md) | Starting a new product, or adding telemetry to a backend. Says whether to copy the single-service or multi-service reference. |
+| [frontend/README.md](../reference/single-service/frontend/README.md) | Starting a frontend, or adding a feature to one: stack, folder layout, and the React basics the code shows. |
+| [contract/README.md](../reference/single-service/contract/README.md) | Changing an API the frontend calls: regenerating the contract and the frontend types. |
 
 ## Decisions
 

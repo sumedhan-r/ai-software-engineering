@@ -1,0 +1,24 @@
+/* Global styles only: resets and design tokens. Component styles live next to the component. */
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  --border: light-dark(#d4d4d8, #3f3f46);
+  --error: light-dark(#b91c1c, #f87171);
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 4rem auto;
+  padding: 0 1rem;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+}

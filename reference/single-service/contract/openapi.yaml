@@ -1,0 +1,292 @@
+openapi: 3.1.0
+info:
+  title: Telemetry Sample Application
+  description: Sample application demonstrating hybrid telemetry design patterns
+  version: 1.0.0
+paths:
+  /:
+    get:
+      tags:
+      - health
+      summary: Root
+      description: Root endpoint.
+      operationId: root__get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Root  Get
+  /health:
+    get:
+      tags:
+      - health
+      summary: Health Check
+      description: 'Health check endpoint.
+
+
+        This endpoint is typically excluded from tracing to reduce noise.'
+      operationId: health_check_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Health Check Health Get
+  /greetings/{name}:
+    get:
+      tags:
+      - greetings
+      summary: Get Greeting
+      operationId: get_greeting_greetings__name__get
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Name
+      - name: language
+        in: query
+        required: false
+        schema:
+          type: string
+          default: en
+          title: Language
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GreetingResponse'
+        '404':
+          description: No greeting for the requested language
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /demo/simple:
+    get:
+      tags:
+      - demo
+      summary: Simple Operation
+      description: Simple operation with automatic instrumentation.
+      operationId: simple_operation_demo_simple_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Simple Operation Demo Simple Get
+  /demo/with-attributes:
+    get:
+      tags:
+      - demo
+      summary: Operation With Attributes
+      description: Operation with custom span attributes.
+      operationId: operation_with_attributes_demo_with_attributes_get
+      parameters:
+      - name: user_id
+        in: query
+        required: false
+        schema:
+          type: string
+          default: anonymous
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Operation With Attributes Demo With Attributes Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /demo/nested-spans:
+    get:
+      tags:
+      - demo
+      summary: Operation With Nested Spans
+      description: Operation with nested spans for fine-grained tracing.
+      operationId: operation_with_nested_spans_demo_nested_spans_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Operation With Nested Spans Demo Nested Spans Get
+  /demo/error-handling:
+    get:
+      tags:
+      - demo
+      summary: Operation With Error
+      description: Operation demonstrating error handling in spans.
+      operationId: operation_with_error_demo_error_handling_get
+      parameters:
+      - name: should_fail
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Should Fail
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Operation With Error Demo Error Handling Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /demo/slow-operation:
+    get:
+      tags:
+      - demo
+      summary: Slow Operation
+      description: Slow operation to demonstrate performance tracking.
+      operationId: slow_operation_demo_slow_operation_get
+      parameters:
+      - name: duration_ms
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 500
+          title: Duration Ms
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Slow Operation Demo Slow Operation Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /demo/complex-workflow:
+    get:
+      tags:
+      - demo
+      summary: Complex Workflow
+      description: Complex workflow demonstrating multiple telemetry features.
+      operationId: complex_workflow_demo_complex_workflow_get
+      parameters:
+      - name: user_id
+        in: query
+        required: false
+        schema:
+          type: string
+          default: user123
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Complex Workflow Demo Complex Workflow Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - detail
+      title: ErrorResponse
+      description: Body of every error raised with HTTPException. Listed on routes
+        via `responses=`, so it is in the contract.
+    GreetingResponse:
+      properties:
+        message:
+          type: string
+          title: Message
+      type: object
+      required:
+      - message
+      title: GreetingResponse
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

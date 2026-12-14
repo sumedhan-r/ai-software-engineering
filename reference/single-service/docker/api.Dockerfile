@@ -6,8 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-COPY pyproject.toml README.md /build/
-COPY src/ /build/src/
+COPY backend/pyproject.toml backend/README.md /build/
+COPY backend/src/ /build/src/
 RUN pip install --no-cache-dir /build && rm -rf /build
 
 EXPOSE 8000
