@@ -1,6 +1,16 @@
 # Run from reference/multi-service/: docker compose up --build
 # Build context is this folder so each service's Dockerfile can COPY shared/.
+# Open http://localhost:3000 (web); service_a's API docs are also on http://localhost:8001/docs.
 services:
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - service_a
+
   service_a:
     build:
       context: .

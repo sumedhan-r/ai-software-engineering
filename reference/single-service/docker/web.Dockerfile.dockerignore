@@ -1,0 +1,12 @@
+# Ignore rules for web.Dockerfile only (BuildKit picks up <Dockerfile>.dockerignore next to the Dockerfile).
+# Paths are relative to the build context, reference/single-service/.
+
+# Allowlist: only the frontend and its nginx config enter the build context
+*
+!frontend/
+!docker/web.nginx.conf
+
+# Then drop local artifacts; npm ci installs dependencies fresh inside the image
+**/node_modules
+**/dist
+**/coverage
