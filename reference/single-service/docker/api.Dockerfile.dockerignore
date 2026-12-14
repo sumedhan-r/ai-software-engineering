@@ -1,0 +1,12 @@
+# Ignore rules for api.Dockerfile only (BuildKit picks up <Dockerfile>.dockerignore next to the Dockerfile).
+# Paths are relative to the build context, reference/single-service/.
+**/.venv
+**/__pycache__
+**/*.egg-info
+**/build
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+tests
+db
+docker

@@ -1,0 +1,28 @@
+# Run from reference/multi-service/: docker compose up --build
+# Build context is this folder so each service's Dockerfile can COPY shared/.
+services:
+  service_a:
+    build:
+      context: .
+      dockerfile: service_a/Dockerfile
+    ports:
+      - "8001:8000"
+    environment:
+      TELEMETRY_ENVIRONMENT: local
+
+  db:
+    build: ./db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres   # local only; service roles are created in db/init/
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
