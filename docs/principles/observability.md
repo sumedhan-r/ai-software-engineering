@@ -51,9 +51,13 @@ Rule: a cron run ends with one summary record: counts of ok, skipped, and failed
 In code: a job that exits without a summary, or a cron job with a periodic heartbeat, fails this rule.
 See: [strategies.md](observability/instrumentation/strategies.md#cron-jobs)
 
-**OBS-10 — Match the telemetry to the shape of the work.**
-Rule: work that is not a request and response (streaming pipelines, scatter-and-gather, long-running async work, serverless, kernel level) needs its own view. Find its shape in the notes and use that approach. For example, show a pipeline as a timeline of traces, not one trace, and give long-running work a heartbeat.
-In code: one root span stretched over a pipeline's stages, or long-running work with no heartbeat, fails this rule.
+**OBS-10 — Trace non-request work by how it flows, not as one request.**
+Rule: a request and response is one trace per request. Work that flows differently is traced per its own unit:
+- Streaming pipeline: one trace per batch or message, read as a timeline across stages. Metrics link to sample traces with exemplars.
+- Fan-out (scatter-and-gather): one root trace. Each child span carries its own attributes, and a summarizing span rolls them up for the root.
+- Long-running or async work: link the producer and consumer traces, or keep one wide event and emit a heartbeat.
+
+In code: a single span held open across a pipeline's stages or a long-running process fails this rule. So does async work whose consumer trace is not linked to its producer and that has no heartbeat.
 See: [strategies.md](observability/instrumentation/strategies.md#pipelines)
 
 **OBS-11 — Keep sensitive data out of telemetry.**
