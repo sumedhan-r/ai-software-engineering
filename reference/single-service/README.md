@@ -1,132 +1,41 @@
 # Single-service reference
 
-Sample FastAPI project (one `src/`, one application) demonstrating OpenTelemetry implementation with cloud-agnostic exporter support.
-
-## Features
-
-- Cloud-agnostic design (Azure, AWS, GCP, self-hosted)
-- Multiple simultaneous exporters
-- `@instrument` decorator for automatic tracing
-- Structured logging with OpenTelemetry context
-- Flexible sampling strategies
-- Clean architecture patterns
-
-## Quick Start
-
-```bash
-# Setup (run from reference/single-service/)
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-
-# Configure src/app/core/settings.yaml
-# Set AZURE_MONITOR_CONNECTION_STRING if needed
-
-# Run
-uvicorn app.main:app --reload
-```
-
-Visit http://localhost:8000/docs for API documentation.
-
-Or with Docker, from `reference/single-service/`: `docker compose up --build` (API on :8000, Postgres on :5432).
+One full-stack product: a FastAPI backend, a React frontend, and the OpenAPI contract between them. One backend codebase, deployed as one or more images.
 
 ```
 single-service/
-  compose.yaml      # api + db
-  docker/           # one Dockerfile (+ its .dockerignore) per deployable built from src/ (see docker/README.md)
+  compose.yaml      # web + api + db
+  contract/         # openapi.yaml: the API the frontend is built against, generated from the backend (see contract/README.md)
+  backend/          # FastAPI app: pyproject.toml, src/app/, tests/ (see backend/README.md)
+  frontend/         # React + TypeScript app: package.json, src/ (see frontend/README.md)
+  docker/           # one Dockerfile (+ its .dockerignore) per deployable image (see docker/README.md)
   db/               # Postgres image: init/ and seeds/ (SQL), migrations/ (Alembic, to come)
-  src/app/          # the application
-  tests/
 ```
 
-## Architecture
+## Run
 
-One `src/app/` is the whole application. Cross-cutting infrastructure lives in `core/`, grouped by concern; each feature has its own folder and uses `core/` but never changes it.
+With Docker, from `reference/single-service/`:
 
-```
-src/app/
-  main.py                 # creates the FastAPI app, adds middleware, instruments FastAPI
-  core/
-    config_loader.py      # loads settings.yaml (+ env overrides)
-    settings.yaml
-    lifespan.py           # calls setup_telemetry / shutdown_telemetry
-    telemetry/
-      __init__.py         # public API: import from here
-      config.py           # TelemetryConfig models
-      setup.py            # TelemetryPublisher + exporter factory, setup/shutdown
-      logs.py             # structlog config, trace context in every log line
-      tracing.py          # @instrument, create_span, add_span_attributes, add_span_event
-      sampling.py         # SamplingStrategy contract + implementations
-      middleware.py       # FastAPI request logging with correlation IDs
-      exporters/
-        base.py           # TelemetryExporter contract
-        azure_monitor.py, otlp.py, console.py
-  greetings/              # example feature: router.py, service.py, repository.py, schemas.py
-  demo/                   # telemetry showcase endpoints (router.py)
-  health/                 # liveness endpoints (router.py)
+```bash
+docker compose up --build   # app on http://localhost:3000, API docs on http://localhost:8000/docs, Postgres on :5432
 ```
 
-**Organized by feature.** Each feature is one folder holding everything it needs, so a change to a feature stays inside that folder:
+Or without Docker, in two terminals:
 
-| File | Holds |
-| --- | --- |
-| `router.py` | HTTP endpoints. Thin: parse the request, call the service, shape the response |
-| `service.py` | Business logic, instrumented with `@instrument`. Depends on the repository *contract*, never a concrete client |
-| `repository.py` | Data access: the contract (`GreetingRepository`, an abstract base class), its implementations, and the provider that picks one (`get_greeting_repository`, used with `Depends`) |
-| `schemas.py` | Request/response models |
-| `models.py` | ORM tables, added when the feature needs a database |
+```bash
+# backend/   (first time: python -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]")
+uvicorn app.main:app --reload       # http://localhost:8000
 
-A feature only has the files it needs (`health/` is just a router). Rules:
-- A feature may call another feature's `service.py`, never its router or repository.
-- Shared infrastructure goes in `core/`, not in a feature.
-- To add a feature: create the folder, add its router to `main.py`, add tests under `tests/unit/<feature>/`.
-
-**Connectors (DBs, storage accounts, queues).** Swappable connectors come from contracts plus one place that wires them up, not from the folder layout:
-
-| What | Where |
-| --- | --- |
-| Shared clients: DB engine/session, storage or queue SDK clients | `core/` (e.g. `core/db/`, `core/storage/`), created once |
-| What a feature needs from them | a contract in the feature (`greetings/repository.py: GreetingRepository`) |
-| Implementations | next to the contract (`InMemoryGreetingRepository`; later `PostgresGreetingRepository` using `core/db/`) |
-| Which implementation runs | the feature's provider function, chosen from settings; tests pass their own |
-
-**Machinery vs usage.** `core/telemetry/` holds the machinery: providers, exporters, sampling, log setup. Feature code only *uses* it, next to the code it measures:
-
-```python
-# app/greetings/service.py
-from app.core.telemetry import add_span_attributes, get_logger, instrument
-
-
-@instrument(span_name="greetings.build")
-async def build_greeting(name: str) -> str: ...
+# frontend/  (first time: npm install)
+npm run dev                         # http://localhost:5173, forwards /api to :8000
 ```
 
-Import from `app.core.telemetry`, not its submodules. The one exception is `main.py`, which imports the FastAPI middleware directly, so the rest of the package stays framework-agnostic.
+## How the pieces talk
 
-**Design patterns**: Factory (exporter registry), Observer (publisher fans out to exporters), Strategy (sampling), Decorator (`@instrument`), Adapter (exporters).
-
-## Configuration Examples
-
-Edit `src/app/core/settings.yaml`:
-
-```yaml
-# Console (local dev)
-- provider: "console"
-  enabled: true
-
-# Azure Monitor
-- provider: "azure_monitor"
-  enabled: true
-  azure_monitor:
-    connection_string: "${AZURE_MONITOR_CONNECTION_STRING}"
-
-# OTLP (AWS/GCP/Jaeger)
-- provider: "otlp"
-  enabled: true
-  otlp:
-    endpoint: "http://localhost:4317"
-
-# Sampling
-telemetry:
-  sampling_ratio: 0.1
-  exclude_endpoints: ["/health", "/metrics"]
 ```
+browser ── /api/greetings/Ada ──▶ web (Vite dev server, or nginx in Docker) ── /greetings/Ada ──▶ api (FastAPI)
+```
+
+The browser only ever calls its own origin under `/api`; the dev server (`frontend/vite.config.ts`) or nginx (`docker/web.nginx.conf`) forwards to the backend with the prefix stripped. Same setup in dev and Docker, and no CORS to configure.
+
+The frontend's request and response types are generated from `contract/openapi.yaml`, which is generated from the backend. A backend change that breaks the frontend shows up as a TypeScript error, not a bug in production. See [contract/README.md](contract/README.md) for the workflow.

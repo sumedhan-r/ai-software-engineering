@@ -15,9 +15,9 @@ docs/
   decisions/         # why X was chosen over Y, one file per decision
   specs/             # feature specs and technical specs
 ideas/               # product ideas to test and validate
-reference/           # complete "golden path" backends to copy; README.md says which to use
-  single-service/    # one src/app/, telemetry in src/app/core/telemetry/, docker/ for its images
-  multi-service/     # one src/app/ per service, telemetry in shared/ (installable package)
+reference/           # complete "golden path" full-stack products to copy; README.md says which to use
+  single-service/    # backend/ (FastAPI), frontend/ (React), contract/ (OpenAPI), docker/ for its images
+  multi-service/     # one backend folder per service + shared/ telemetry, frontend/, contract/ per service
 .pre-commit-config.yaml  # ruff + mypy hooks
 infra/
   compose/           # local deployment with Docker Compose

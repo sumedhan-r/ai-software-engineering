@@ -27,7 +27,9 @@
 
 | Doc | Read when |
 | --- | --- |
-| [reference/README.md](../reference/README.md) | Starting a new backend, or adding telemetry to one. Says whether to copy the single-service or multi-service reference. |
+| [reference/README.md](../reference/README.md) | Starting a new product, or adding telemetry to a backend. Says whether to copy the single-service or multi-service reference. |
+| [frontend/README.md](../reference/single-service/frontend/README.md) | Writing or reviewing frontend (React) code: stack, layout, rules, and the React basics the code shows. |
+| [contract/README.md](../reference/single-service/contract/README.md) | Changing an API the frontend calls: regenerating the contract and the frontend types. |
 
 ## Decisions
 

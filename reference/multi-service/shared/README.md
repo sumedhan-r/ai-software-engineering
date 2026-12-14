@@ -22,7 +22,7 @@ shared/                   # this folder is the "shared" package (see package-dir
 
 A new concern (e.g. `messaging/`) goes next to `telemetry/` and must be added to `packages` in `pyproject.toml`.
 
-Same structure as `reference/single-service/src/app/core/telemetry/`. The differences are what sharing needs:
+Same structure as `reference/single-service/backend/src/app/core/telemetry/`. The differences are what sharing needs:
 
 | Single-service | Shared |
 | --- | --- |
