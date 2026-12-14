@@ -2,13 +2,13 @@ import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw/http";
 import { describe, expect, it } from "vitest";
 
-import type { ServiceASchemas } from "../../core/api/service_a";
+import type { GreetingsServiceSchemas } from "../../core/api/greetings_service";
 import { server } from "../../test/server";
 import { renderWithProviders } from "../../test/render";
 import { GreetingForm } from "./GreetingForm";
 import type { Greeting } from "./useGreeting";
 
-const GREETING_URL = "*/api/service_a/greetings/:name";
+const GREETING_URL = "*/api/greetings_service/greetings/:name";
 
 describe("GreetingForm", () => {
   it("shows the greeting the backend returns", async () => {
@@ -32,7 +32,9 @@ describe("GreetingForm", () => {
     server.use(
       http.get(GREETING_URL, () =>
         HttpResponse.json(
-          { detail: "No greeting for language 'xx'" } satisfies ServiceASchemas["ErrorResponse"],
+          {
+            detail: "No greeting for language 'xx'",
+          } satisfies GreetingsServiceSchemas["ErrorResponse"],
           {
             status: 404,
           },

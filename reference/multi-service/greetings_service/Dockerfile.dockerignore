@@ -1,10 +1,10 @@
-# Ignore rules for service_a/Dockerfile only (BuildKit picks up <Dockerfile>.dockerignore next to the Dockerfile).
+# Ignore rules for greetings_service/Dockerfile only (BuildKit picks up <Dockerfile>.dockerignore next to the Dockerfile).
 # Paths are relative to the build context, reference/multi-service/.
 
 # Allowlist: send only what this image needs, so other services and db/ never enter the build context
 *
 !shared/
-!service_a/
+!greetings_service/
 
 # Then drop local artifacts and tests from what's left
 **/.venv

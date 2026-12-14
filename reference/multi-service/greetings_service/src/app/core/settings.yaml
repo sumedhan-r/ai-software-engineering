@@ -1,8 +1,8 @@
-# Telemetry settings for service_a. Format: shared/telemetry/config.py
+# Telemetry settings for greetings_service. Format: shared/telemetry/config.py
 # Env overrides: TELEMETRY_SERVICE_NAME, TELEMETRY_ENVIRONMENT, OTLP_ENDPOINT, AZURE_MONITOR_CONNECTION_STRING
 
 telemetry:
-  service_name: "service-a"
+  service_name: "greetings-service"
   service_version: "1.0.0"
   environment: "local"
 

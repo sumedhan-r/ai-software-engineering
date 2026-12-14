@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: service_a
+  title: greetings_service
   version: 1.0.0
 paths:
   /health:

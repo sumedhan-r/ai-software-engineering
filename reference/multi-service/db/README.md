@@ -10,7 +10,7 @@ db/
     02_extensions.sql                 # extensions per service database (need superuser)
   migrations/       # schema changes: Alembic, placeholder for now
   seeds/
-    service_a/      # local/dev sample data, NNNN_short_description.sql
+    greetings_service/  # local/dev sample data, NNNN_short_description.sql
 ```
 
 ## Order
@@ -28,10 +28,10 @@ Seeds depend on tables that migrations create, so they can't run in `init/`.
 ```bash
 # from reference/multi-service/
 docker compose up --build db
-# service_a connects with: postgresql://service_a:service_a@localhost:5432/service_a
+# greetings_service connects with: postgresql://greetings_service:greetings_service@localhost:5432/greetings_service
 
-# after migrations, load service_a's seeds:
-docker compose exec db sh -c 'for f in /db/seeds/service_a/*.sql; do psql -v ON_ERROR_STOP=1 -U service_a -d service_a -f "$f"; done'
+# after migrations, load greetings_service's seeds:
+docker compose exec db sh -c 'for f in /db/seeds/greetings_service/*.sql; do psql -v ON_ERROR_STOP=1 -U greetings_service -d greetings_service -f "$f"; done'
 
 # start over (init/ runs again):
 docker compose down -v
@@ -39,8 +39,8 @@ docker compose down -v
 
 ## Adding a service's database
 
-1. Copy the `service_a` block in `init/01_create_service_databases.sql` (and `02_extensions.sql` if needed) and rename it.
-2. Create `seeds/service_b/`.
+1. Copy the `greetings_service` block in `init/01_create_service_databases.sql` (and `02_extensions.sql` if needed) and rename it.
+2. Create `seeds/orders_service/`.
 3. Recreate the volume: `docker compose down -v && docker compose up --build`.
 
 ## Rules

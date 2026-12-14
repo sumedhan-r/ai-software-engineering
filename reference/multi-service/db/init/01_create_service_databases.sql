@@ -3,7 +3,7 @@
 -- Local dev credentials only: other environments create roles and passwords in infra, not here.
 -- New service: copy the block below and rename.
 
--- service_a
-CREATE ROLE service_a LOGIN PASSWORD 'service_a';
-CREATE DATABASE service_a OWNER service_a;
-REVOKE ALL ON DATABASE service_a FROM PUBLIC;
+-- greetings_service
+CREATE ROLE greetings_service LOGIN PASSWORD 'greetings_service';
+CREATE DATABASE greetings_service OWNER greetings_service;
+REVOKE ALL ON DATABASE greetings_service FROM PUBLIC;
