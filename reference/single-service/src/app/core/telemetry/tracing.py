@@ -13,7 +13,7 @@ from opentelemetry import trace
 from opentelemetry.semconv.trace import SpanAttributes
 from opentelemetry.trace import Status, StatusCode, Tracer
 
-from app.core.telemetry.logs import get_logger
+from app.core.telemetry.logs import error_attributes, get_logger
 
 logger = get_logger(__name__)
 
@@ -104,7 +104,7 @@ def instrument(
                         _set_error_attributes(span, e)
                         raise
                     else:
-                        span.set_attribute("operation.success", True)
+                        span.set_attribute("outcome", "success")
                         return result
 
             return async_wrapper
@@ -123,7 +123,7 @@ def instrument(
                         _set_error_attributes(span, e)
                         raise
                     else:
-                        span.set_attribute("operation.success", True)
+                        span.set_attribute("outcome", "success")
                         return result
 
             return sync_wrapper
@@ -174,20 +174,13 @@ def create_span(
         try:
             yield span
             span.set_status(Status(StatusCode.OK))
-            span.set_attribute("operation.success", True)
+            span.set_attribute("outcome", "success")
 
         except Exception as e:
             # Record exception
             span.record_exception(e)
             span.set_status(Status(StatusCode.ERROR, str(e)))
-            span.set_attribute("operation.success", False)
-            span.set_attribute("error.type", type(e).__name__)
-            span.set_attribute("error.message", str(e))
-
-            # Capture custom error attributes if available
-            if hasattr(e, "error_code"):
-                span.set_attribute("error.code", e.error_code)
-
+            _set_error_attributes(span, e)
             raise
 
 
@@ -202,11 +195,7 @@ def add_span_attributes(**attributes: Any) -> None:
         @instrument(span_name="service.process_user")
         async def process_user(user_id: str):
             user = await get_user(user_id)
-            add_span_attributes(
-                user_id=user_id,
-                user_email=user.email,
-                user_role=user.role
-            )
+            add_span_attributes(**{"user.id": user_id, "user.type": user.type})
         ```
     """
     span = trace.get_current_span()
@@ -262,12 +251,4 @@ def _set_error_attributes(span: Any, exception: Exception) -> None:
         span: OpenTelemetry span
         exception: Exception that occurred
     """
-    span.set_attribute("operation.success", False)
-    span.set_attribute("error.type", type(exception).__name__)
-    span.set_attribute("error.message", str(exception))
-
-    # Capture custom error attributes from application exceptions
-    if hasattr(exception, "error_code"):
-        span.set_attribute("error.code", exception.error_code)
-    if hasattr(exception, "log_detail"):
-        span.set_attribute("error.log_detail", exception.log_detail)
+    span.set_attributes(error_attributes(exception))

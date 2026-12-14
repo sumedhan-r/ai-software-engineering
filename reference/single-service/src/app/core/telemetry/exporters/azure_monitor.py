@@ -10,6 +10,7 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 from app.core.telemetry.config import AzureMonitorConfig
 from app.core.telemetry.exporters.base import TelemetryExporter
+from app.core.telemetry.logs import error_attributes
 
 logger = structlog.get_logger(__name__)
 
@@ -50,11 +51,11 @@ class AzureMonitorExporter(TelemetryExporter):
             self._connected = True
             logger.info(
                 "Connected to Azure Monitor",
-                enable_live_metrics=self.config.enable_live_metrics,
+                **{"telemetry.exporter.live_metrics": self.config.enable_live_metrics},
             )
 
         except Exception as e:
-            logger.error("Failed to connect to Azure Monitor", error=str(e))
+            logger.error("Failed to connect to Azure Monitor", **error_attributes(e))
             raise ConnectionError(f"Azure Monitor connection failed: {e}") from e
 
     async def disconnect(self) -> None:

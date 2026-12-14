@@ -9,6 +9,7 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExport
 
 from app.core.telemetry.config import ConsoleConfig
 from app.core.telemetry.exporters.base import TelemetryExporter
+from app.core.telemetry.logs import error_attributes
 
 logger = structlog.get_logger(__name__)
 
@@ -43,11 +44,11 @@ class ConsoleExporter(TelemetryExporter):
             self._connected = True
             logger.info(
                 "Console exporter initialized",
-                pretty_print=self.config.pretty_print,
+                **{"telemetry.exporter.pretty_print": self.config.pretty_print},
             )
 
         except Exception as e:
-            logger.error("Failed to initialize console exporter", error=str(e))
+            logger.error("Failed to initialize console exporter", **error_attributes(e))
             raise ConnectionError(f"Console exporter initialization failed: {e}") from e
 
     async def disconnect(self) -> None:
