@@ -3,7 +3,7 @@
 The backend is the source of truth: change a router or schema, run this, commit both.
 tests/contract/test_openapi.py fails while the committed file is out of date.
 
-    # from reference/multi-service/service_a/
+    # from reference/multi-service/greetings_service/
     python scripts/export_openapi.py
 """
 
@@ -15,7 +15,7 @@ import yaml
 
 from app.main import app
 
-CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "service_a.openapi.yaml"
+CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "greetings_service.openapi.yaml"
 
 
 def current_contract() -> dict[str, Any]:

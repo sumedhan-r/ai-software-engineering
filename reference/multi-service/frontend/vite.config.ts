@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 // Where `npm run dev` forwards each service's API calls. Ports match compose.yaml; override to point elsewhere.
 const services: Record<string, string> = {
-  service_a: process.env.SERVICE_A_URL ?? "http://localhost:8001",
+  greetings_service: process.env.GREETINGS_SERVICE_URL ?? "http://localhost:8001",
 };
 
 // The browser calls /api/<service>/... on its own origin, so there is no CORS to configure.

@@ -7,7 +7,7 @@ import yaml
 
 from app.main import app
 
-CONTRACT = Path(__file__).resolve().parents[3] / "contract" / "service_a.openapi.yaml"
+CONTRACT = Path(__file__).resolve().parents[3] / "contract" / "greetings_service.openapi.yaml"
 
 
 def test_committed_contract_matches_app() -> None:

@@ -1,9 +1,9 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { unwrap } from "../../core/api/client";
-import { serviceA, type ServiceASchemas } from "../../core/api/service_a";
+import { greetingsService, type GreetingsServiceSchemas } from "../../core/api/greetings_service";
 
-export type Greeting = ServiceASchemas["GreetingResponse"];
+export type Greeting = GreetingsServiceSchemas["GreetingResponse"];
 
 export interface GreetingRequest {
   name: string;
@@ -20,7 +20,7 @@ export function useGreeting(request: GreetingRequest | null) {
     queryFn: request
       ? () =>
           unwrap(
-            serviceA.GET("/greetings/{name}", {
+            greetingsService.GET("/greetings/{name}", {
               params: { path: { name: request.name }, query: { language: request.language } },
             }),
           )

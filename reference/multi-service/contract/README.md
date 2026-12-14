@@ -6,9 +6,9 @@ Works the same as in [single-service/contract](../../single-service/contract/REA
 
 | Step | Where | Command |
 | --- | --- | --- |
-| Regenerate after an API change | `../service_a/` | `python scripts/export_openapi.py` |
+| Regenerate after an API change | `../greetings_service/` | `python scripts/export_openapi.py` |
 | Regenerate frontend types | `../frontend/` | `npm run gen:api` |
-| Backend drift check | `../service_a/` | `pytest` (`tests/contract/test_openapi.py`) |
+| Backend drift check | `../greetings_service/` | `pytest` (`tests/contract/test_openapi.py`) |
 | Frontend drift check | `../frontend/` | `npm run check:api` |
 
 Paths have no `/api/<service>` prefix; nginx and the dev server add it in front of each service.

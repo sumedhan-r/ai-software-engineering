@@ -11,17 +11,18 @@ multi-service/
     nginx.conf            # forwards /api/<service>/ to each service
   db/                     # local Postgres: one database + role per service (see db/README.md)
   shared/                 # installable package "shared": telemetry today (see shared/README.md)
-  service_a/              # example FastAPI service (see service_a/README.md)
+  greetings_service/      # example FastAPI service (see greetings_service/README.md)
     Dockerfile            # one image per service, so no docker/ folder
     Dockerfile.dockerignore   # what this image's build may see (allowlist: shared/ + this service)
     pyproject.toml        # depends on shared[fastapi]
-    scripts/export_openapi.py # writes ../contract/service_a.openapi.yaml
+    scripts/export_openapi.py # writes ../contract/greetings_service.openapi.yaml
     src/app/...           # every service uses the import name "app"
     tests/
-  service_b/ ...          # each new service is another folder at this level
+  orders_service/ ...     # each new service is another folder at this level
 ```
 
 Rules:
+- Every service folder is named `<name>_service`, in snake_case, where `<name>` is what the service owns: `greetings_service/`, `orders_service/`. The suffix tells a service apart from the other folders here (`shared/`, `frontend/`, `db/`, `contract/`). The same name is used everywhere the service appears: compose service and hostname, database and role, `contract/<name>_service.openapi.yaml`, the frontend's `/api/<name>_service/` prefix and `src/core/api/<name>_service/` client. In names that don't allow underscores, such as the Python package name and telemetry `service_name`, it becomes `<name>-service`.
 - Every service has its own virtualenv, tests and CI job. Two packages named `app` can't be installed in one environment.
 - Services import telemetry from `shared.telemetry`; nothing in `shared/` knows about a specific service.
 - Docker build context is this folder, so a service's Dockerfile can `COPY shared/`.
@@ -31,9 +32,9 @@ Rules:
 
 ```bash
 # from reference/multi-service/
-docker compose up --build          # web on http://localhost:3000, service_a on :8001, Postgres on :5432
+docker compose up --build          # web on http://localhost:3000, greetings_service on :8001, Postgres on :5432
 ```
 
 Without Docker: run each service as its README says, then `npm install && npm run dev` in `frontend/` (http://localhost:5173).
 
-To add a service, copy `service_a/` (its README lists what to rename).
+To add a service, copy `greetings_service/` (its README lists what to rename).

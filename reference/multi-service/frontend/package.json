@@ -16,8 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "gen:api": "openapi-typescript ../contract/service_a.openapi.yaml -o src/core/api/service_a/schema.d.ts",
-    "check:api": "openapi-typescript ../contract/service_a.openapi.yaml -o src/core/api/service_a/schema.d.ts --check"
+    "gen:api": "openapi-typescript ../contract/greetings_service.openapi.yaml -o src/core/api/greetings_service/schema.d.ts",
+    "check:api": "openapi-typescript ../contract/greetings_service.openapi.yaml -o src/core/api/greetings_service/schema.d.ts --check"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
