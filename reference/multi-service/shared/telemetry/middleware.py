@@ -6,8 +6,8 @@ without a web server (workers, cron jobs) never load it.
 
 import time
 from collections.abc import Awaitable, Callable
+from typing import Any
 
-from asgi_correlation_id import CorrelationIdMiddleware, correlation_id
 from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -15,21 +15,20 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import ASGIApp
 
-from shared.telemetry.logs import bind_context, clear_context, get_logger
+from shared.telemetry.logs import clear_context, error_attributes, get_logger
 
 
 class StructuredLoggingMiddleware(BaseHTTPMiddleware):
-    """Middleware to add structured logging context to requests.
+    """Log one wide event per HTTP request (OBS-1).
 
-    Logs:
-    - Request start with method, path, correlation_id
-    - Request completion with status_code, process_time_ms
-    - Request failures with error details
+    The event is written when the request ends. Attribute names follow
+    docs/principles/observability/instrumentation/attributes.md:
+    - outcome, work.duration_ms
+    - feature (the route's first tag), http.route, http.request.method, url.path
+    - http.response.status_code, or the error fields on an unhandled exception
 
-    Binds context variables:
-    - correlation_id (from CorrelationIdMiddleware)
-    - method (HTTP method)
-    - path (request path)
+    trace.id, span.id, service.name and service.environment are added by the
+    logging processors. The trace id is the only correlation identifier (OBS-5).
     """
 
     def __init__(self, app: ASGIApp) -> None:
@@ -41,72 +40,47 @@ class StructuredLoggingMiddleware(BaseHTTPMiddleware):
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
-        # Get correlation ID from asgi-correlation-id middleware
-        # CorrelationIdMiddleware must run before this
-        corr_id: str = correlation_id.get() or "unknown"
-
-        # Clear any existing context from previous request
+        # Context bound during the request appears on every log line written while it runs
         clear_context()
-
-        # Bind request context for all logs during this request
-        bind_context(
-            correlation_id=corr_id,
-            method=request.method,
-            path=request.url.path,
-        )
-
-        start_time = time.time()
-
-        # Log request start
-        self.logger.info(
-            "Request started",
-            method=request.method,
-            path=request.url.path,
-            correlation_id=corr_id,
-        )
+        start_time = time.perf_counter()
+        fields: dict[str, Any] = {
+            "http.request.method": request.method,
+            "url.path": request.url.path,
+        }
 
         try:
-            # Process request
             response = await call_next(request)
-
         except Exception as e:
-            # Log request error
-            process_time = time.time() - start_time
-
-            # Build error context
-            error_context = {
-                "error": str(e),
-                "error_type": type(e).__name__,
-                "process_time_ms": round(process_time * 1000, 2),
-                "correlation_id": corr_id,
-            }
-
-            # Add custom error fields if present
-            if hasattr(e, "error_code"):
-                error_context["error_code"] = e.error_code
-            if hasattr(e, "log_detail"):
-                error_context["log_detail"] = e.log_detail
-
-            self.logger.exception("Request failed", **error_context)
+            fields.update(_route_fields(request))
+            fields.update(error_attributes(e))
+            fields["work.duration_ms"] = _elapsed_ms(start_time)
+            self.logger.exception("request", **fields)
             raise
-
         else:
-            # Calculate processing time
-            process_time = time.time() - start_time
-
-            # Log request completion
-            self.logger.info(
-                "Request completed",
-                status_code=response.status_code,
-                process_time_ms=round(process_time * 1000, 2),
-                correlation_id=corr_id,
-            )
-
+            fields.update(_route_fields(request))
+            fields["http.response.status_code"] = response.status_code
+            fields["outcome"] = "failure" if response.status_code >= 500 else "success"
+            fields["work.duration_ms"] = _elapsed_ms(start_time)
+            self.logger.info("request", **fields)
             return response
-
         finally:
-            # Clear context after request
             clear_context()
+
+
+def _route_fields(request: Request) -> dict[str, Any]:
+    """Return feature and http.route from the matched route, once routing has run."""
+    route = request.scope.get("route")
+    if route is None:
+        return {}
+    fields: dict[str, Any] = {"http.route": getattr(route, "path", None)}
+    tags = getattr(route, "tags", None)
+    if tags:
+        fields["feature"] = str(tags[0])
+    return fields
+
+
+def _elapsed_ms(start_time: float) -> float:
+    return round((time.perf_counter() - start_time) * 1000, 2)
 
 
 def instrument_fastapi(app: FastAPI) -> None:
@@ -119,5 +93,3 @@ def instrument_fastapi(app: FastAPI) -> None:
     """
     FastAPIInstrumentor.instrument_app(app)
     app.add_middleware(StructuredLoggingMiddleware)
-    # Added last so it runs first: the correlation ID must exist before request logging reads it
-    app.add_middleware(CorrelationIdMiddleware, header_name="X-Correlation-ID", update_request_header=True)

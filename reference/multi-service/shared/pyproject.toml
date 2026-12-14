@@ -14,10 +14,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Web services: request tracing, correlation IDs, request logging
+# Web services: request tracing and request logging
 fastapi = [
     "fastapi>=0.115.0",
-    "asgi-correlation-id>=4.3.4",
     "opentelemetry-instrumentation-fastapi>=0.48b0",
 ]
 # Only needed when the azure_monitor exporter is enabled

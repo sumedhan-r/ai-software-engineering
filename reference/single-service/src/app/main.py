@@ -3,7 +3,6 @@
 Follows the pattern from workforce project main.py.
 """
 
-from asgi_correlation_id import CorrelationIdMiddleware
 from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
@@ -39,11 +38,6 @@ logger.info("FastAPI instrumented for automatic tracing")
 
 # Observability middleware
 app.add_middleware(StructuredLoggingMiddleware)
-app.add_middleware(
-    CorrelationIdMiddleware,
-    header_name="X-Correlation-ID",
-    update_request_header=True,
-)
 logger.info("Observability middleware enabled")
 
 # One router per feature

@@ -10,6 +10,7 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 from shared.telemetry.config import OTLPConfig
 from shared.telemetry.exporters.base import TelemetryExporter
+from shared.telemetry.logs import error_attributes
 
 logger = structlog.get_logger(__name__)
 
@@ -53,12 +54,14 @@ class OTLPExporter(TelemetryExporter):
             self._connected = True
             logger.info(
                 "Connected to OTLP endpoint",
-                endpoint=self.config.endpoint,
-                insecure=self.config.insecure,
+                **{
+                    "telemetry.exporter.endpoint": self.config.endpoint,
+                    "telemetry.exporter.insecure": self.config.insecure,
+                },
             )
 
         except Exception as e:
-            logger.error("Failed to connect to OTLP endpoint", error=str(e))
+            logger.error("Failed to connect to OTLP endpoint", **error_attributes(e))
             raise ConnectionError(f"OTLP connection failed: {e}") from e
 
     async def disconnect(self) -> None:

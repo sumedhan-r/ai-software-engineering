@@ -12,11 +12,11 @@ class UnsupportedLanguageError(Exception):
 
 @instrument(span_name="greetings.build")
 async def build_greeting(name: str, language: str, repository: GreetingRepository) -> str:
-    add_span_attributes(greeting_language=language, greeting_name_length=len(name))
+    add_span_attributes(**{"greetings.language": language, "greetings.name_length": len(name)})
 
     template = await repository.get_template(language)
     if template is None:
         raise UnsupportedLanguageError(language)
 
-    logger.info("Building greeting", language=language)
+    logger.info("Building greeting", **{"greetings.language": language})
     return template.format(name=name)
