@@ -16,6 +16,7 @@
 - [ ] New rule needed (gap found; added to the guardrails doc or noted here)
 
 ## Checklist
+
 <!-- One to two sentences: what changed and what it affects. -->
 
 - [ ] 
