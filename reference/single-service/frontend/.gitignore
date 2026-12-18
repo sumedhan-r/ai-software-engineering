@@ -3,3 +3,10 @@ dist
 *.local
 *.tsbuildinfo
 coverage
+.vite
+
+# The root .gitignore is a Python template that ignores every lib/ and build/
+# folder (Python packaging output). In a frontend these are source folders
+# (src/lib/ is common, e.g. shadcn/ui's src/lib/utils.ts), so track them here.
+!lib/
+!build/
