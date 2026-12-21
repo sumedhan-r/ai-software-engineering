@@ -32,3 +32,7 @@ scripts/             # helper scripts
 - Principles, ADRs, spec content, and stack choices are written by hand.
 - Guides and the reference feature are drafted by hand, then reviewed with AI for gaps and length.
 - Templates, folders, CI, and scripts are scaffolding and can be generated.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Projects you build using this repository's docs, templates and reference code are your own, and you can license them however you like.
