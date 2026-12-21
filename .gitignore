@@ -222,3 +222,6 @@ __marimo__/
 # Node / frontend
 node_modules/
 *.tsbuildinfo
+
+# macOS Finder metadata
+.DS_Store
