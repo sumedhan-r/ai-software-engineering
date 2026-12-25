@@ -1,5 +1,5 @@
 [project]
-name = "service-a"
+name = "greetings-service"
 version = "1.0.0"
 description = "Example FastAPI service using the shared telemetry package"
 readme = "README.md"
