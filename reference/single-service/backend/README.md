@@ -99,6 +99,16 @@ A feature only has the files it needs (`health/` is just a router). Rules:
 | Implementations | next to the contract (`InMemoryGreetingRepository`; later `PostgresGreetingRepository` using `core/db/`) |
 | Which implementation runs | the feature's provider function, chosen from settings; tests pass their own |
 
+**Where code a feature relies on goes.** Decided by who uses it and what it is:
+
+| It is... | Goes in |
+| --- | --- |
+| Infrastructure used by one feature (e.g. a vendor API client only `documents/` calls) | that feature's folder (`documents/ocr.py`), or a sub-folder (`documents/ocr/`) once it grows |
+| Infrastructure used by two or more features | `core/<concern>/`, named after what it does (`core/storage/`). Move it there when the second feature needs it, not before |
+| Its own business rules and data | a feature of its own; other features call its `service.py` |
+
+There is no `components/` folder: shared infrastructure is `core/`, and in the frontend "components" means UI pieces. Code that several *services* need is covered in [multi-service/shared/README.md](../../multi-service/shared/README.md#what-goes-in-shared).
+
 **Machinery vs usage.** `core/telemetry/` holds the machinery: providers, exporters, sampling, log setup. Feature code only *uses* it, next to the code it measures:
 
 ```python

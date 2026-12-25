@@ -27,6 +27,7 @@ Rules:
 - Services import telemetry from `shared.telemetry`; nothing in `shared/` knows about a specific service.
 - Docker build context is this folder, so a service's Dockerfile can `COPY shared/`.
 - The frontend reaches service `x` at `/api/x/` on its own origin; the dev server or nginx forwards it. Services never need CORS.
+- Code more than one service needs: infrastructure goes in `shared/`, business logic gets one service that owns it, small helpers are copied. See [shared/README.md](shared/README.md#what-goes-in-shared).
 
 ## Run
 
