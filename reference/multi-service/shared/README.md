@@ -30,6 +30,21 @@ Same structure as `reference/single-service/backend/src/app/core/telemetry/`. Th
 | All exporters imported up front | Exporters imported only when enabled, so Azure is an optional extra |
 | `main.py` wires FastAPI by hand | `instrument_fastapi(app)` in `middleware.py`, behind the `[fastapi]` extra |
 
+## What goes in shared
+
+When two services need the same thing, what it is decides where it goes:
+
+| Two services need... | Do | Why |
+| --- | --- | --- |
+| The same infrastructure: a client, connection management, retries, auth, telemetry | A subpackage here (`shared/storage/`), installed by each service | Written once; every service gets fixes at the same time |
+| The same business logic or data | One service owns it; the others call its API through its contract | Shared domain code couples the services: a change to it forces them to change and redeploy together |
+| A small helper whose uses may drift apart | Copy it into each service | A few duplicated lines cost less than a dependency every service must keep up with |
+
+- Give a subpackage with heavy dependencies its own extra, as `[fastapi]` and `[azure]` do, so services that don't use it don't install it: `shared[storage]`.
+- Each service still has its own contract for what it needs from a shared client, and wraps the client in it (see [Connectors](../../single-service/backend/README.md#architecture)). Only the plumbing is shared.
+- A change here affects every service at once: run every service's tests before merging it.
+- If services ever move to separate repos, publish `shared` as a versioned package and pin the version in each service.
+
 ## Using it from a service
 
 Install it into the service's environment (locally, and in the service's Dockerfile with the build context at `reference/multi-service/`):
